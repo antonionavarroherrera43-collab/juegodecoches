@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MotorMaster - Quiz de Coches (100)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Bangers&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#070b10;
+      --card:#0f172a;
+      --glass: rgba(255,255,255,0.06);
+      --neon1:#00d2ff;
+      --neon2:#ffdd00;
+      --neon3:#ff3d81;
+      --good:#22c55e;
+      --bad:#ef4444;
+      --muted:#9ca3af;
+    }
+
+    body{
+      font-family: 'Orbitron', sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(0,210,255,0.12) 0%, transparent 45%),
+        radial-gradient(circle at bottom, rgba(255,61,129,0.10) 0%, transparent 50%),
+        radial-gradient(circle at top, #1f2937 0%, var(--bg) 70%);
+      color: #e5e7eb;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .title-font{ font-family: 'Bangers', cursive; letter-spacing: 3px; }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border-radius: 22px;
+      box-shadow: 0 15px 70px rgba(0,0,0,0.8);
+      backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background: linear-gradient(90deg, rgba(0,210,255,0.35), rgba(255,221,0,0.35), rgba(255,61,129,0.35));
+      filter: blur(22px);
+      opacity: 0.6;
+      z-index: 0;
+    }
+
+    .card > *{ position: relative; z-index: 1; }
+
+    .neon-border{
+      border: 2px solid transparent;
+      background:
+        linear-gradient(var(--card), var(--card)) padding-box,
+        linear-gradient(90deg, var(--neon1), var(--neon2), var(--neon3)) border-box;
+    }
+
+    .btn{
+      transition: all .15s ease;
+      border-radius: 18px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      user-select: none;
+    }
+
+    .btn:active{ transform: scale(0.98); }
+
+    .btn-start{ background: linear-gradient(90deg, var(--neon1), var(--neon3)); color: black; }
+    .btn-next{ background: linear-gradient(90deg, var(--neon2), var(--neon3)); color: black; }
+    .btn-secondary{ background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.18); color: white; }
+
+    .option{
+      border: 2px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.25);
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .option:hover:not(:disabled){
+      border-color: rgba(0,210,255,0.9);
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 10px 30px rgba(0,210,255,0.15);
+    }
+
+    .correct{ background: rgba(34,197,94,0.25) !important; border-color: var(--good) !important; }
+    .incorrect{ background: rgba(239,68,68,0.25) !important; border-color: var(--bad) !important; }
+
+    .progress-fill{ height: 100%; width: 0%; background: linear-gradient(90deg, var(--neon1), var(--neon2), var(--neon3)); transition: width .35s ease; }
+
+    .multiplier-badge {
+      animation: pulse 0.6s infinite alternate;
+      background: var(--neon3);
+      color: white;
+      padding: 3px 10px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      display: inline-block;
+    }
+
+    .chip{
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.85);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .difficulty-easy{ color: #22c55e; }
+    .difficulty-mid{ color: #facc15; }
+    .difficulty-hard{ color: #fb7185; }
+
+    .input{
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 14px 14px;
+      border-radius: 16px;
+      width: 100%;
+      color: white;
+      outline: none;
+      font-weight: 800;
+    }
+
+    .input:focus{
+      border-color: rgba(0,210,255,0.75);
+      box-shadow: 0 0 0 4px rgba(0,210,255,0.15);
+    }
+
+    @keyframes pulse{ from{ transform: scale(1); } to{ transform: scale(1.08); } }
+
+    .fade-in{ animation: fadeIn .35s ease; }
+    @keyframes fadeIn{ from{ opacity: 0; transform: translateY(10px);} to{ opacity: 1; transform: translateY(0);} }
+
+    .shake{ animation: shake .3s ease; }
+    @keyframes shake{
+      0%{ transform: translateX(0);} 25%{ transform: translateX(-6px);} 50%{ transform: translateX(6px);} 75%{ transform: translateX(-4px);} 100%{ transform: translateX(0);} 
+    }
+  </style>
+</head>
+
+<body class="flex items-center justify-center p-4">
+  <div class="w-full max-w-4xl">
+
+    <!-- START -->
+    <section id="start" class="card neon-border p-10 text-center fade-in">
+      <h1 class="title-font text-6xl md:text-7xl text-yellow-300">QUIZ MOTOR RACING</h1>
+      <p class="mt-4 text-gray-300 text-lg">100 preguntas reales sobre coches 🚗💨</p>
+      <p class="text-sm text-red-400 mt-2 font-bold">⚠️ ¡CUIDADO! Los fallos restan -5 puntos.</p>
+
+      <div class="mt-8 max-w-md mx-auto text-left">
+        <label class="text-sm text-gray-300 font-bold">Nombre del piloto</label>
+        <input id="playerName" class="input mt-2" placeholder="Ej: Fernando" maxlength="18" />
+      </div>
+
+      <div class="mt-6 max-w-md mx-auto text-left">
+        <label class="text-sm text-gray-300 font-bold">Dificultad</label>
+        <select id="difficulty" class="input mt-2">
+          <option value="easy">Fácil</option>
+          <option value="mid">Intermedio</option>
+          <option value="hard">Difícil</option>
+        </select>
+        <p class="text-xs text-gray-400 mt-2">La dificultad cambia el tipo de preguntas y los puntos.</p>
+      </div>
+
+      <div class="mt-10">
+        <button id="btnStart" class="btn btn-start py-4 px-10 text-2xl w-full max-w-md">ARRANCAR</button>
+      </div>
+
+      <div class="mt-10 text-left max-w-md mx-auto">
+        <h3 class="text-lg font-extrabold text-cyan-300">🏁 Ranking (Top 5)</h3>
+        <div id="rankingStart" class="mt-3 space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz" class="hidden card neon-border p-8 fade-in">
+      <div class="flex items-center justify-between gap-4 mb-6">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="chip">VUELTA <span id="idx">1</span>/100</span>
+            <span class="chip">PILOTO: <span id="pilotName" class="text-white"></span></span>
+            <span class="chip">DIFICULTAD: <span id="diffTxt" class="font-extrabold"></span></span>
+          </div>
+
+          <div id="streakContainer" class="mt-3 hidden">
+            <span class="multiplier-badge" id="multiplierTxt">x1 COMBO</span>
+          </div>
+        </div>
+
+        <div class="text-right">
+          <p class="text-xs text-gray-400">PUNTOS</p>
+          <p id="score" class="text-3xl font-extrabold text-cyan-300">0</p>
+        </div>
+      </div>
+
+      <div class="h-2 bg-gray-800 rounded-full mb-8 overflow-hidden">
+        <div id="bar" class="progress-fill"></div>
+      </div>
+
+      <h2 id="question" class="text-2xl font-bold mb-8 border-l-4 border-yellow-300 pl-4"></h2>
+      <div id="options" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div id="feedback" class="hidden mt-6 p-4 rounded-xl border text-center font-bold"></div>
+
+      <div class="mt-8 flex flex-col md:flex-row gap-3">
+        <button id="next" class="hidden btn btn-next py-4 w-full text-xl">SIGUIENTE 🏁</button>
+        <button id="hint" class="btn btn-secondary py-4 w-full text-xl">PISTA 🔧</button>
+      </div>
+    </section>
+
+    <!-- END -->
+    <section id="end" class="hidden card neon-border p-10 text-center fade-in">
+      <h2 class="title-font text-6xl text-yellow-300">FIN DE CARRERA</h2>
+      <div id="endEmoji" class="text-8xl mt-6">🏆</div>
+      <p id="endMsg" class="mt-6 text-xl text-gray-200"></p>
+
+      <div class="grid grid-cols-2 gap-4 mt-8">
+        <div class="p-5 rounded-2xl bg-black/40 border border-white/15">
+          <p class="text-xs text-gray-400">PUNTOS TOTALES</p>
+          <p id="finalScore" class="text-4xl font-extrabold text-cyan-300">0</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-black/40 border border-white/15">
+          <p class="text-xs text-gray-400">ACIERTOS</p>
+          <p id="finalHits" class="text-4xl font-extrabold text-white">0/100</p>
+        </div>
+      </div>
+
+      <div class="mt-8 max-w-md mx-auto text-left">
+        <h3 class="text-lg font-extrabold text-cyan-300">🏆 Ranking (Top 5)</h3>
+        <div id="rankingEnd" class="mt-3 space-y-2"></div>
+      </div>
+
+      <button onclick="location.reload()" class="btn btn-start mt-10 py-4 w-full text-2xl">REINTENTAR 🔥</button>
+    </section>
+
+  </div>
+
+  <script>
+    // =====================================================
+    // 100 PREGUNTAS REALES + DIFICULTAD (easy/mid/hard)
+    // NOTA: Asegúrate de no repetir preguntas.
+    // =====================================================
+
+    const QUESTIONS = [
+      // ---------------- EASY (34) ----------------
+      {d:"easy", q:"¿Qué marca tiene un caballo rampante en el logo?", hint:"Marca italiana de superdeportivos.", options:["Ferrari","BMW","Audi","Toyota"], a:0},
+      {d:"easy", q:"¿Qué marca usa cuatro aros en su emblema?", hint:"Marca alemana.", options:["Mercedes","Audi","Peugeot","Kia"], a:1},
+      {d:"easy", q:"¿Qué marca es famosa por el modelo Mustang?", hint:"Marca estadounidense.", options:["Ford","Honda","Fiat","Renault"], a:0},
+      {d:"easy", q:"¿Qué significa SUV?", hint:"Tipo de coche alto y familiar.", options:["Super Ultra Vehicle","Sport Utility Vehicle","Speed Urban Van","Sport Unique Version"], a:1},
+      {d:"easy", q:"¿Qué pedal sirve para frenar?", hint:"El coche se detiene.", options:["Acelerador","Embrague","Freno","Claxon"], a:2},
+      {d:"easy", q:"¿Qué marca tiene una estrella de tres puntas?", hint:"Marca premium alemana.", options:["Mercedes-Benz","Audi","Volvo","Seat"], a:0},
+      {d:"easy", q:"¿Qué marca japonesa fabrica el modelo Civic?", hint:"Muy popular en compactos.", options:["Honda","Nissan","Mazda","Subaru"], a:0},
+      {d:"easy", q:"¿Qué marca fabrica el modelo Golf?", hint:"Marca alemana.", options:["Volkswagen","Opel","Renault","Citroën"], a:0},
+      {d:"easy", q:"¿Qué significa ABS en un coche?", hint:"Sistema que evita bloquear ruedas.", options:["Sistema antibloqueo de frenos","Control de estabilidad","Aire acondicionado","Turbo"], a:0},
+      {d:"easy", q:"¿Qué combustible usa un coche eléctrico?", hint:"No usa gasolina.", options:["Electricidad","Diésel","Gas natural","Etanol"], a:0},
+      {d:"easy", q:"¿Qué marca tiene el logo con una " + "\"T\"" + "?", hint:"Empresa de coches eléctricos.", options:["Tesla","Toyota","Tata","Twingo"], a:0},
+      {d:"easy", q:"¿Qué marca fabrica el modelo Clio?", hint:"Marca francesa.", options:["Renault","Peugeot","Fiat","Seat"], a:0},
+      {d:"easy", q:"¿Qué marca fabrica el modelo Ibiza?", hint:"Marca española.", options:["Seat","Skoda","Opel","Kia"], a:0},
+      {d:"easy", q:"¿Qué marca fabrica el modelo Corolla?", hint:"Uno de los coches más vendidos.", options:["Toyota","Ford","Hyundai","BMW"], a:0},
+      {d:"easy", q:"¿Qué marca tiene el logo de un toro?", hint:"Superdeportivos italianos.", options:["Lamborghini","Ferrari","Porsche","Bugatti"], a:0},
+      {d:"easy", q:"¿Qué marca fabrica el modelo 911?", hint:"Marca alemana deportiva.", options:["Porsche","BMW","Audi","Mercedes"], a:0},
+      {d:"easy", q:"¿Qué marca fabrica el modelo Fiesta?", hint:"Marca estadounidense.", options:["Ford","Chevrolet","Toyota","Fiat"], a:0},
+      {d:"easy", q:"¿Qué marca fabrica el modelo A4?", hint:"Marca alemana.", options:["Audi","Seat","Skoda","Renault"], a:0},
+      {d:"easy", q:"¿Qué marca fabrica el modelo Serie 3?", hint:"Marca alemana premium.", options:["BMW","Mercedes","Audi","Volvo"], a:0},
+      {d:"easy", q:"¿Qué marca fabrica el modelo Yaris?", hint:"Marca japonesa.", options:["Toyota","Honda","Suzuki","Mitsubishi"], a:0},
+      {d:"easy", q:"¿Qué significa " + "\"HP\"" + " en un coche?", hint:"Medida de potencia.", options:["Caballos de potencia","Presión de ruedas","Tipo de motor","Velocidad máxima"], a:0},
+      {d:"easy", q:"¿Qué elemento sirve para iluminar de noche?", hint:"Parte frontal del coche.", options:["Faros","Parachoques","Radiador","Spoiler"], a:0},
+      {d:"easy", q:"¿Qué significa " + "\"km/h\"" + "?", hint:"Unidad de velocidad.", options:["Kilómetros por hora","Kilómetros por minuto","Kilos por hora","Kilovatios/hora"], a:0},
+      {d:"easy", q:"¿Qué marca fabrica el modelo Model S?", hint:"Marca eléctrica famosa.", options:["Tesla","BMW","Audi","Nissan"], a:0},
+      {d:"easy", q:"¿Qué marca fabrica el modelo Qashqai?", hint:"SUV japonés.", options:["Nissan","Honda","Toyota","Mazda"], a:0},
+      {d:"easy", q:"¿Qué marca fabrica el modelo Focus?", hint:"Compacto muy conocido.", options:["Ford","Seat","Peugeot","Kia"], a:0},
+      {d:"easy", q:"¿Qué marca fabrica el modelo Panda?", hint:"Marca italiana.", options:["Fiat","Alfa Romeo","Lancia","Ferrari"], a:0},
+      {d:"easy", q:"¿Qué marca fabrica el modelo 208?", hint:"Marca francesa.", options:["Peugeot","Renault","Citroën","Opel"], a:0},
+      {d:"easy", q:"¿Qué marca fabrica el modelo Corsa?", hint:"Marca alemana.", options:["Opel","Ford","Seat","Dacia"], a:0},
+      {d:"easy", q:"¿Qué marca fabrica el modelo Octavia?", hint:"Marca checa.", options:["Skoda","Seat","Fiat","Nissan"], a:0},
+      {d:"easy", q:"¿Qué marca fabrica el modelo XC90?", hint:"Marca sueca.", options:["Volvo","Saab","Audi","BMW"], a:0},
+      {d:"easy", q:"¿Qué marca fabrica el modelo i30?", hint:"Marca coreana.", options:["Hyundai","Kia","Toyota","Honda"], a:0},
+      {d:"easy", q:"¿Qué marca fabrica el modelo Sportage?", hint:"SUV coreano.", options:["Kia","Hyundai","Toyota","Mazda"], a:0},
+      {d:"easy", q:"¿Qué marca fabrica el modelo Sandero?", hint:"Marca económica.", options:["Dacia","Renault","Seat","Fiat"], a:0},
+
+      // ---------------- MID (33) ----------------
+      {d:"mid", q:"¿Qué marca pertenece al grupo Volkswagen y fabrica el modelo Leon?", hint:"Marca española.", options:["Seat","Opel","Ford","Citroën"], a:0},
+      {d:"mid", q:"¿Qué fabricante creó el primer Toyota Prius?", hint:"Híbrido muy famoso.", options:["Toyota","Honda","Nissan","Mazda"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo GT-R?", hint:"Deportiva japonesa.", options:["Nissan","Toyota","Honda","Subaru"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo Impreza?", hint:"Muy asociada a rally.", options:["Subaru","Suzuki","Mazda","Nissan"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo MX-5?", hint:"Roadster japonés.", options:["Mazda","Honda","Toyota","Nissan"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo Supra (A80/A90)?", hint:"Japonés muy famoso.", options:["Toyota","Nissan","Honda","Mitsubishi"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo Lancer Evolution?", hint:"Rival del Impreza.", options:["Mitsubishi","Subaru","Nissan","Mazda"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo M3?", hint:"Versión deportiva del Serie 3.", options:["BMW","Mercedes","Audi","Lexus"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo RS6 Avant?", hint:"Familiar muy potente.", options:["Audi","BMW","Mercedes","Porsche"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo AMG GT?", hint:"División deportiva alemana.", options:["Mercedes-Benz","BMW","Audi","Volkswagen"], a:0},
+      {d:"mid", q:"¿Qué significa " + "\"CV\"" + " en España?", hint:"Unidad de potencia.", options:["Caballos de vapor","Control de velocidad","Cambio variable","Cilindrada variable"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo Abarth 595?", hint:"Preparador italiano.", options:["Abarth","Alfa Romeo","Fiat","Lancia"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo Defender?", hint:"4x4 británico.", options:["Land Rover","Jeep","Toyota","Nissan"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo Wrangler?", hint:"Todoterreno americano.", options:["Jeep","Ford","Chevrolet","GMC"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo Challenger?", hint:"Muscle car.", options:["Dodge","Ford","Chevrolet","Pontiac"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo Camaro?", hint:"Rival del Mustang.", options:["Chevrolet","Ford","Dodge","Tesla"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo Viper?", hint:"Serpiente muy famosa.", options:["Dodge","Chevrolet","Ford","Chrysler"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo Chiron?", hint:"Hipercoche francés.", options:["Bugatti","Ferrari","Koenigsegg","Pagani"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo Aventador?", hint:"Toro italiano.", options:["Lamborghini","Ferrari","Maserati","Pagani"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo Huracán?", hint:"Superdeportivo italiano.", options:["Lamborghini","Ferrari","Audi","McLaren"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo 488 GTB?", hint:"Caballo italiano.", options:["Ferrari","Lamborghini","Maserati","Alfa Romeo"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo LaFerrari?", hint:"Híbrido extremo.", options:["Ferrari","McLaren","Porsche","Bugatti"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo McLaren P1?", hint:"Marca británica.", options:["McLaren","Aston Martin","Lotus","Jaguar"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo DB11?", hint:"Británica elegante.", options:["Aston Martin","Bentley","Jaguar","Lotus"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo Continental GT?", hint:"Lujo británico.", options:["Bentley","Rolls-Royce","Jaguar","Mini"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo Phantom?", hint:"Lujo extremo.", options:["Rolls-Royce","Bentley","Aston Martin","Jaguar"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo Giulia Quadrifoglio?", hint:"Italiano con trébol.", options:["Alfa Romeo","Fiat","Ferrari","Lancia"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo 300C?", hint:"Sedán americano.", options:["Chrysler","Ford","Chevrolet","Dodge"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo Model 3?", hint:"Eléctrico muy vendido.", options:["Tesla","Toyota","Volkswagen","BMW"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo Ioniq 5?", hint:"Eléctrico coreano.", options:["Hyundai","Kia","Nissan","Toyota"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo ID.3?", hint:"Eléctrico europeo.", options:["Volkswagen","Audi","BMW","Mercedes"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo Taycan?", hint:"Eléctrico deportivo.", options:["Porsche","Tesla","Audi","BMW"], a:0},
+      {d:"mid", q:"¿Qué marca fabrica el modelo e-tron?", hint:"SUV eléctrico.", options:["Audi","Mercedes","BMW","Volvo"], a:0},
+
+      // ---------------- HARD (33) ----------------
+      {d:"hard", q:"¿En qué año se fundó Ferrari?", hint:"Finales de los años 40.", options:["1947","1955","1932","1961"], a:0},
+      {d:"hard", q:"¿Qué motor llevaba el Bugatti Veyron?", hint:"Muchos cilindros.", options:["W16","V12","V8","W12"], a:0},
+      {d:"hard", q:"¿Qué marca creó el motor rotativo Wankel más famoso en deportivos modernos?", hint:"RX-7 y RX-8.", options:["Mazda","Toyota","Honda","Nissan"], a:0},
+      {d:"hard", q:"¿Qué coche fue el primer híbrido producido en masa?", hint:"Finales de los 90.", options:["Toyota Prius","Honda Insight","Tesla Roadster","Nissan Leaf"], a:0},
+      {d:"hard", q:"¿Qué marca introdujo el sistema Quattro de tracción total en rally?", hint:"Dominó en los 80.", options:["Audi","Lancia","Subaru","Ford"], a:0},
+      {d:"hard", q:"¿Qué modelo ganó el Grupo B con Peugeot?", hint:"Muy famoso en rally.", options:["205 T16","306 Maxi","206 WRC","405 Mi16"], a:0},
+      {d:"hard", q:"¿Qué coche fue apodado " + "\"Godzilla\"" + "?", hint:"Deportivo japonés.", options:["Nissan GT-R","Toyota Supra","Honda NSX","Mazda RX-7"], a:0},
+      {d:"hard", q:"¿Qué marca produce el motor " + "\"Boxer\"" + " en el 911?", hint:"Alemania.", options:["Porsche","BMW","Audi","Mercedes"], a:0},
+      {d:"hard", q:"¿Qué significa " + "\"DOHC\"" + "?", hint:"Relacionado con árboles de levas.", options:["Doble árbol de levas en cabeza","Inyección directa","Turbo doble","Sistema de frenos"], a:0},
+      {d:"hard", q:"¿Qué marca popularizó el motor " + "\"Skyactiv\"" + "?", hint:"Japonesa.", options:["Mazda","Toyota","Honda","Subaru"], a:0},
+      {d:"hard", q:"¿Qué modelo de BMW es conocido como " + "\"E30\"" + " en su generación clásica?", hint:"Un icono de los 80.", options:["Serie 3","Serie 5","Serie 7","Z3"], a:0},
+      {d:"hard", q:"¿Qué marca fabrica el superdeportivo " + "\"Jesko\"" + "?", hint:"Sueca.", options:["Koenigsegg","Bugatti","Pagani","McLaren"], a:0},
+      {d:"hard", q:"¿Qué marca fabrica el Huayra?", hint:"Italiana artesanal.", options:["Pagani","Ferrari","Lamborghini","Maserati"], a:0},
+      {d:"hard", q:"¿Qué marca fabrica el Regera?", hint:"Sueca.", options:["Koenigsegg","Bugatti","Ferrari","Porsche"], a:0},
+      {d:"hard", q:"¿Qué marca fabrica el Valkyrie?", hint:"Proyecto con Red Bull.", options:["Aston Martin","McLaren","Ferrari","Mercedes"], a:0},
+      {d:"hard", q:"¿Qué coche fue el primer automóvil producido en cadena?", hint:"Muy antiguo.", options:["Ford Model T","Volkswagen Beetle","Citroën 2CV","Fiat 500"], a:0},
+      {d:"hard", q:"¿Qué marca lanzó el primer coche con airbag de serie en Europa (popularizado)?", hint:"Marca alemana premium.", options:["Mercedes-Benz","Seat","Renault","Toyota"], a:0},
+      {d:"hard", q:"¿Qué significa " + "\"rpm\"" + "?", hint:"Revoluciones del motor.", options:["Revoluciones por minuto","Ruedas por minuto","Rango de potencia máxima","Refrigeración por motor"], a:0},
+      {d:"hard", q:"¿Qué marca fue pionera en el sistema " + "\"VTEC\"" + "?", hint:"Japonesa.", options:["Honda","Toyota","Nissan","Mazda"], a:0},
+      {d:"hard", q:"¿Qué significa " + "\"TDI\"" + " en Volkswagen?", hint:"Motor diésel.", options:["Turbo Diesel Injection","Torque Direct Ignition","Turbo Drive Intake","Twin Diesel Ignition"], a:0},
+      {d:"hard", q:"¿Qué significa " + "\"TSI\"" + " en Volkswagen?", hint:"Motor gasolina turbo.", options:["Turbocharged Stratified Injection","Torque Sport Injection","Twin Spark Ignition","Turbo Super Intake"], a:0},
+      {d:"hard", q:"¿Qué modelo de Porsche ganó Le Mans en 1970?", hint:"Coche muy famoso.", options:["917","911","959","944"], a:0},
+      {d:"hard", q:"¿Qué marca fabrica el motor " + "\"Hemi\"" + "?", hint:"Americana.", options:["Dodge","Toyota","BMW","Audi"], a:0},
+      {d:"hard", q:"¿Qué marca es famosa por su motor " + "\"Flat-6\"" + "?", hint:"Deportivos alemanes.", options:["Porsche","Audi","Mercedes","Volvo"], a:0},
+      {d:"hard", q:"¿Qué coche fue el primer Tesla producido en serie?", hint:"Roadster.", options:["Tesla Roadster","Model S","Model 3","Model X"], a:0},
+      {d:"hard", q:"¿Qué fabricante creó el motor " + "\"VR6\"" + "?", hint:"Alemán.", options:["Volkswagen","BMW","Mercedes","Audi"], a:0},
+      {d:"hard", q:"¿Qué marca lanzó el primer Nissan Leaf?", hint:"Eléctrico pionero.", options:["Nissan","Toyota","Honda","Mitsubishi"], a:0},
+      {d:"hard", q:"¿Qué coche fue el primer superdeportivo híbrido de Porsche?", hint:"918.", options:["Porsche 918 Spyder","Porsche Taycan","Porsche Carrera GT","Porsche Panamera"], a:0},
+      {d:"hard", q:"¿Qué marca fabrica el NSX?", hint:"Superdeportivo japonés.", options:["Honda","Toyota","Nissan","Mazda"], a:0},
+      {d:"hard", q:"¿Qué marca fabrica el motor " + "\"EcoBoost\"" + "?", hint:"Marca americana.", options:["Ford","Chevrolet","Toyota","Honda"], a:0},
+      {d:"hard", q:"¿Qué marca fabrica el coche " + "\"G-Class\"" + "?", hint:"SUV cuadrado muy famoso.", options:["Mercedes-Benz","Land Rover","Jeep","Toyota"], a:0},
+      {d:"hard", q:"¿Qué marca fabrica el LFA?", hint:"Superdeportivo japonés premium.", options:["Lexus","Toyota","Honda","Nissan"], a:0},
+      {d:"hard", q:"¿Qué coche japonés es famoso por el motor 2JZ?", hint:"Se hizo leyenda.", options:["Toyota Supra","Nissan Skyline","Honda S2000","Mazda RX-7"], a:0},
+      {d:"hard", q:"¿Qué coche usaba el motor RB26DETT?", hint:"Rival del Supra.", options:["Nissan Skyline GT-R","Honda NSX","Mazda RX-7","Toyota Celica"], a:0},
+    ];
+
+    // =====================================================
+    // UTILIDADES
+    // =====================================================
+
+    function shuffle(array){
+      const a = [...array];
+      for(let i=a.length-1; i>0; i--){
+        const j = Math.floor(Math.random() * (i+1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function loadRanking(){
+      try{
+        const raw = localStorage.getItem('motormaster_ranking');
+        if(!raw) return [];
+        return JSON.parse(raw);
+      } catch(e){
+        return [];
+      }
+    }
+
+    function saveRanking(list){
+      localStorage.setItem('motormaster_ranking', JSON.stringify(list));
+    }
+
+    function addToRanking(name, score, difficulty){
+      const ranking = loadRanking();
+      ranking.push({name, score, difficulty, date: new Date().toISOString()});
+      ranking.sort((a,b) => b.score - a.score);
+      const top5 = ranking.slice(0,5);
+      saveRanking(top5);
+      return top5;
+    }
+
+    function renderRanking(elId){
+      const box = document.getElementById(elId);
+      const ranking = loadRanking();
+
+      if(!ranking.length){
+        box.innerHTML = `<div class="text-gray-400 text-sm">Todavía no hay récords. ¡Sé el primero! 🏆</div>`;
+        return;
+      }
+
+      box.innerHTML = ranking.map((r, i) => {
+        const diffColor = r.difficulty === 'easy' ? 'difficulty-easy' : (r.difficulty === 'mid' ? 'difficulty-mid' : 'difficulty-hard');
+        const diffTxt = r.difficulty === 'easy' ? 'FÁCIL' : (r.difficulty === 'mid' ? 'INTERMEDIO' : 'DIFÍCIL');
+        return `
+          <div class="flex items-center justify-between bg-black/35 border border-white/10 rounded-2xl px-4 py-3">
+            <div class="font-extrabold">
+              ${i+1}. ${r.name}
+              <span class="ml-2 text-xs ${diffColor}">(${diffTxt})</span>
+            </div>
+            <div class="text-cyan-300 font-extrabold">${r.score} pts</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getDifficultyText(diff){
+      if(diff === 'easy') return 'FÁCIL';
+      if(diff === 'mid') return 'INTERMEDIO';
+      return 'DIFÍCIL';
+    }
+
+    function getDifficultyClass(diff){
+      if(diff === 'easy') return 'difficulty-easy';
+      if(diff === 'mid') return 'difficulty-mid';
+      return 'difficulty-hard';
+    }
+
+    // =====================================================
+    // APP
+    // =====================================================
+
+    const app = {
+      idx: 0,
+      score: 0,
+      hits: 0,
+      streak: 0,
+      answered: false,
+      player: "",
+      difficulty: "easy",
+      questions: [],
+
+      start(){
+        const name = document.getElementById('playerName').value.trim();
+        this.player = name.length ? name : 'PILOTO';
+
+        this.difficulty = document.getElementById('difficulty').value;
+
+        // Filtrar por dificultad
+        const pool = QUESTIONS.filter(q => q.d === this.difficulty);
+
+        // Mezclar y coger hasta 100 (si faltan, mezcla todas las dificultades)
+        let selected = shuffle(pool);
+
+        if(selected.length < 100){
+          const extra = QUESTIONS.filter(q => q.d !== this.difficulty);
+          selected = selected.concat(shuffle(extra));
+        }
+
+        // Asegurar 100 sin repetición
+        this.questions = selected.slice(0, 100);
+
+        this.idx = 0;
+        this.score = 0;
+        this.hits = 0;
+        this.streak = 0;
+
+        document.getElementById('pilotName').textContent = this.player;
+        document.getElementById('diffTxt').textContent = getDifficultyText(this.difficulty);
+        document.getElementById('diffTxt').className = `font-extrabold ${getDifficultyClass(this.difficulty)}`;
+
+        document.getElementById('start').classList.add('hidden');
+        document.getElementById('quiz').classList.remove('hidden');
+
+        this.render();
+      },
+
+      render(){
+        this.answered = false;
+        const q = this.questions[this.idx];
+
+        document.getElementById('idx').textContent = this.idx + 1;
+        document.getElementById('question').textContent = q.q;
+        document.getElementById('bar').style.width = (this.idx / this.questions.length * 100) + '%';
+
+        const optBox = document.getElementById('options');
+        optBox.innerHTML = '';
+
+        q.options.forEach((txt, i) => {
+          const btn = document.createElement('button');
+          btn.className = 'option btn p-4 rounded-xl text-left text-white';
+          btn.textContent = txt;
+          btn.onclick = () => this.check(i, btn);
+          optBox.appendChild(btn);
+        });
+
+        document.getElementById('feedback').classList.add('hidden');
+        document.getElementById('next').classList.add('hidden');
+        document.getElementById('hint').classList.remove('hidden');
+      },
+
+      pointsPerHit(){
+        if(this.difficulty === 'easy') return 10;
+        if(this.difficulty === 'mid') return 15;
+        return 20;
+      },
+
+      check(i, btn){
+        if(this.answered) return;
+        this.answered = true;
+
+        const q = this.questions[this.idx];
+        const fb = document.getElementById('feedback');
+        fb.classList.remove('hidden');
+
+        const base = this.pointsPerHit();
+
+        if(i === q.a){
+          this.streak++;
+          const bonus = this.streak >= 3 ? 2 : 1; // combo x2 si 3 o más seguidas
+          const pointsWon = base * bonus;
+
+          this.score += pointsWon;
+          this.hits++;
+
+          btn.classList.add('correct');
+          fb.className = 'mt-6 p-4 rounded-xl border text-center font-bold bg-green-900/40 border-green-500 text-green-200 fade-in';
+          fb.innerHTML = `🔥 +${pointsWon} Puntos! (Combo: x${bonus})`;
+
+          if(this.streak >= 2){
+            document.getElementById('streakContainer').classList.remove('hidden');
+            document.getElementById('multiplierTxt').textContent = `🔥 RACHA ${this.streak}`;
+          }
+        } else {
+          this.score = Math.max(0, this.score - 5);
+          this.streak = 0;
+
+          btn.classList.add('incorrect');
+          btn.classList.add('shake');
+          document.querySelectorAll('.option')[q.a].classList.add('correct');
+
+          fb.className = 'mt-6 p-4 rounded-xl border text-center font-bold bg-red-900/40 border-red-500 text-red-200 fade-in';
+          fb.innerHTML = '💥 -5 Puntos! ¡Te has salido de la pista!';
+
+          document.getElementById('streakContainer').classList.add('hidden');
+        }
+
+        document.getElementById('score').textContent = this.score;
+        document.getElementById('next').classList.remove('hidden');
+        document.getElementById('hint').classList.add('hidden');
+      },
+
+      next(){
+        this.idx++;
+        if(this.idx < this.questions.length) this.render();
+        else this.finish();
+      },
+
+      hint(){
+        const q = this.questions[this.idx];
+        const fb = document.getElementById('feedback');
+        fb.className = 'mt-6 p-4 rounded-xl border text-center font-bold bg-cyan-900/40 border-cyan-400 text-cyan-200 fade-in';
+        fb.classList.remove('hidden');
+        fb.innerHTML = '🔧 Pista: ' + q.hint;
+      },
+
+      finish(){
+        document.getElementById('quiz').classList.add('hidden');
+        document.getElementById('end').classList.remove('hidden');
+
+        document.getElementById('finalScore').textContent = this.score;
+        document.getElementById('finalHits').textContent = this.hits + '/100';
+
+        const msg = document.getElementById('endMsg');
+
+        if(this.score >= 1500) msg.textContent = `🚀 ${this.player}, eres una leyenda del motor.`;
+        else if(this.score >= 900) msg.textContent = `🔥 ${this.player}, vas muy fuerte. ¡Buen nivel!`;
+        else if(this.score >= 400) msg.textContent = `😎 ${this.player}, no está mal. ¡A entrenar un poco más!`;
+        else msg.textContent = `🛠️ ${this.player}, toca pasar por boxes y practicar.`;
+
+        const top = addToRanking(this.player, this.score, this.difficulty);
+        renderRanking('rankingEnd');
+      }
+    };
+
+    // INIT
+    renderRanking('rankingStart');
+
+    document.getElementById('btnStart').onclick = () => app.start();
+    document.getElementById('next').onclick = () => app.next();
+    document.getElementById('hint').onclick = () => app.hint();
+  </script>
+</body>
+</html>
